@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pronostici Mondiali 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f0f0f0; color: #1a1a1a; min-height: 100vh; }
+.container { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 20px; font-weight: 700; margin-bottom: 1.5rem; }
+.tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: #e0e0e0; padding: 4px; border-radius: 12px; }
+.tab { flex: 1; padding: 9px 4px; border: none; background: transparent; cursor: pointer; font-size: 13px; color: #666; border-radius: 8px; font-family: inherit; font-weight: 500; transition: all .15s; }
+.tab.active { background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.section { display: none; } .section.active { display: block; }
+.card { background: #fff; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.label { font-size: 12px; color: #888; margin-bottom: 5px; font-weight: 500; }
+input[type=text], input[type=number], input[type=password], select { width: 100%; border: 1.5px solid #e8e8e8; border-radius: 9px; padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fafafa; color: #1a1a1a; transition: border .15s; }
+input:focus, select:focus { outline: none; border-color: #1a1a1a; background: #fff; }
+.btn-primary { background: #1a1a1a; color: #fff; border: none; width: 100%; padding: 11px; margin-top: 10px; font-size: 15px; border-radius: 10px; font-family: inherit; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { opacity: .85; }
+.form-group { margin-bottom: 14px; }
+.msg { font-size: 13px; padding: 9px 12px; border-radius: 9px; margin-top: 10px; }
+.msg.ok { background: #EAF3DE; color: #3B6D11; }
+.msg.err { background: #FCEBEB; color: #A32D2D; }
+.section-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+.stat { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.stat-val { font-size: 24px; font-weight: 700; }
+.stat-lbl { font-size: 11px; color: #888; margin-top: 2px; }
+.user-pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid #eee; border-radius: 20px; padding: 4px 14px 4px 4px; margin-bottom: 1rem; font-size: 13px; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+.user-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.lb-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f3f3; }
+.lb-row:last-child { border-bottom: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.pts { margin-left: auto; font-size: 16px; font-weight: 700; }
+.pts span { font-size: 11px; font-weight: 400; color: #888; margin-left: 2px; }
+.match-card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.match-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.match-date { font-size: 11px; color: #888; font-weight: 500; }
+.match-group { font-size: 10px; font-weight: 700; background: #f0f0f0; color: #555; border-radius: 5px; padding: 2px 7px; }
+.match-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 14px; }
+.team-name { font-size: 14px; font-weight: 600; }
+.team-name.right { text-align: right; }
+.vs-badge { font-size: 12px; color: #aaa; font-weight: 600; text-align: center; }
+.pron-labels { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.pron-label-score { font-size: 11px; color: #888; font-weight: 500; }
+.pron-label-segno { font-size: 11px; color: #888; font-weight: 500; margin-left: auto; }
+.pron-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.score-input { width: 54px !important; text-align: center; font-size: 22px; font-weight: 700; padding: 8px 4px; }
+.sep { font-size: 20px; color: #aaa; font-weight: 700; }
+.segno-group { display: flex; gap: 6px; margin-left: auto; }
+.segno-btn { width: 42px; height: 42px; border: 1.5px solid #e8e8e8; border-radius: 9px; background: #fafafa; cursor: pointer; font-size: 15px; font-family: inherit; font-weight: 700; color: #666; transition: all .15s; }
+.segno-btn.active { border-color: #1a1a1a; background: #1a1a1a; color: #fff; }
+.save-btn { width: 100%; padding: 10px; background: #1a1a1a; color: #fff; border: none; border-radius: 9px; font-size: 14px; font-family: inherit; font-weight: 600; cursor: pointer; }
+.save-btn:hover { opacity: .85; }
+.save-btn.saved { background: #3B6D11; }
+.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec-table th { font-size: 11px; color: #888; font-weight: 600; text-align: left; padding: 6px 8px; border-bottom: 2px solid #f0f0f0; white-space: nowrap; }
+.spec-table td { padding: 8px; border-bottom: 1px solid #f7f7f7; white-space: nowrap; }
+.spec-table tr:last-child td { border-bottom: none; }
+.spec-table td:first-child { font-weight: 600; }
+.spec-section { margin-top: 1.5rem; }
+.info-box { background: #EAF3DE; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #3B6D11; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚽ Mondiali 2026</h1>
+
+  <div id="user-display" style="display:none">
+    <div class="user-pill">
+      <div class="user-dot" id="user-initials"></div>
+      <span id="user-name-display"></span>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="login-area">
+    <div class="card">
+      <p class="section-title">Accedi o registrati</p>
+      <div class="info-box">👥 Tutti i pronostici (risultati, gironi e speciali) sono visibili a tutti i partecipanti nella tab Classifica.</div>
+      <div class="form-group">
+        <div class="label">Username</div>
+        <input id="login-input" type="text" placeholder="es. mario_rossi" maxlength="30" />
+      </div>
+      <div class="form-group">
+        <div class="label">Codice di accesso</div>
+        <input id="login-pass" type="password" placeholder="Inserisci il codice" />
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entra ↗</button>
+      <div id="login-msg"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="main-app" style="display:none">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('partite')">Partite</button>
+      <button class="tab" onclick="switchTab('speciali')">Speciali</button>
+      <button class="tab" onclick="switchTab('classifica')">Classifica</button>
+    </div>
+
+    <!-- PARTITE -->
+    <div id="tab-partite" class="section active">
+      <p class="section-title">Fase a gironi — tutte le partite</p>
+      <div id="lista-partite"></div>
+    </div>
+
+    <!-- SPECIALI -->
+    <div id="tab-speciali" class="section">
+      <p class="section-title">Pronostici speciali</p>
+      <div class="card">
+        <div class="form-group">
+          <div class="label">🏆 Vincitore del Mondiale 2026</div>
+          <select id="sel-vincitore">
+            <option>Argentina</option><option>Brasile</option><option>Francia</option>
+            <option>Spagna</option><option>Inghilterra</option><option>Germania</option>
+            <option>Portogallo</option><option>Olanda</option><option>Belgio</option>
+            <option>Uruguay</option><option>Messico</option><option>USA</option>
+            <option>Canada</option><option>Marocco</option><option>Giappone</option>
+            <option>Colombia</option><option>Senegal</option><option>Norvegia</option>
+            <option>Altra nazionale</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="label">👟 Capocannoniere</div>
+          <input id="inp-capocannoniere" type="text" placeholder="es. Mbappé, Vinicius, Haaland..." />
+        </div>
+        <div class="form-group">
+          <div class="label">🧤 Miglior portiere</div>
+          <input id="inp-portiere" type="text" placeholder="es. Courtois, Alisson, Oblak..." />
+        </div>
+        <button class="btn-primary" onclick="salvaSpeciali()">Salva pronostici speciali</button>
+        <div id="msg-speciali"></div>
+      </div>
+
+      <p class="section-title" style="margin-top:1.5rem">Vincitori gironi</p>
+      <div class="card">
+        <div id="gironi-vincitori-inputs"></div>
+        <button class="btn-primary" onclick="salvaVincitoriGironi()">Salva vincitori gironi</button>
+        <div id="msg-gironi"></div>
+      </div>
+    </div>
+
+    <!-- CLASSIFICA -->
+    <div id="tab-classifica" class="section">
+      <p class="section-title">Classifica punteggi</p>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val" id="s-tot">—</div><div class="stat-lbl">Tuoi punti</div></div>
+        <div class="stat"><div class="stat-val" id="s-pos">—</div><div class="stat-lbl">Posizione</div></div>
+        <div class="stat"><div class="stat-val" id="s-pron">—</div><div class="stat-lbl">Pronostici</div></div>
+      </div>
+      <div class="card" id="leaderboard-container">
+        <div style="color:#888;font-size:13px">Caricamento...</div>
+      </div>
+
+      <!-- Risultati partite di tutti -->
+      <div class="spec-section">
+        <p class="section-title">Pronostici partite — tutti i partecipanti</p>
+        <div class="card" style="overflow-x:auto">
+          <table class="spec-table">
+            <thead><tr><th>Partita</th><th id="th-partite-users"></th></tr></thead>
+            <tbody id="tbody-partite"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Speciali di tutti -->
+      <div class="spec-section">
+        <p class="section-title">Pronostici speciali — tutti i partecipanti</p>
+        <div class="card" style="overflow-x:auto">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Utente</th>
+                <th>🏆 Vincitore</th>
+                <th>👟 Capocannoniere</th>
+                <th>🧤 Portiere</th>
+              </tr>
+            </thead>
+            <tbody id="spec-tbody">
+              <tr><td colspan="4" style="color:#888">Caricamento...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vincitori gironi di tutti -->
+      <div class="spec-section">
+        <p class="section-title">Vincitori gironi — tutti i partecipanti</p>
+        <div class="card" style="overflow-x:auto">
+          <table class="spec-table">
+            <thead id="gironi-thead"></thead>
+            <tbody id="gironi-tbody">
+              <tr><td colspan="13" style="color:#888">Caricamento...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://sgbiojuynwhdpxlsvekh.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnYmlvanV5bndoZHB4bHN2ZWtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2NDE0MjMsImV4cCI6MjA5NTIxNzQyM30.6wFC40nw7vra_C8swOAmafAmwW6S6qawXTjqJKj41Fw';
+const ACCESS_CODE = 'Cavallinok26';
+const headers = { 'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=representation' };
+let currentUser = localStorage.getItem('pronostici_user') || null;
+let statePronostici = {};
+
+const PARTITE = [
+  {chiave:'A_MEX-RSA', g:'A', casa:'Messico', t:'Sudafrica', data:'Gio 11 giu', ora:'21:00'},
+  {chiave:'A_KOR-CZE', g:'A', casa:'Corea del Sud', t:'Rep. Ceca', data:'Ven 12 giu', ora:'04:00'},
+  {chiave:'B_CAN-BIH', g:'B', casa:'Canada', t:'Bosnia', data:'Ven 12 giu', ora:'21:00'},
+  {chiave:'D_USA-PAR', g:'D', casa:'USA', t:'Paraguay', data:'Sab 13 giu', ora:'03:00'},
+  {chiave:'D_AUS-TUR', g:'D', casa:'Australia', t:'Turchia', data:'Sab 13 giu', ora:'06:00'},
+  {chiave:'B_QAT-SUI', g:'B', casa:'Qatar', t:'Svizzera', data:'Sab 13 giu', ora:'21:00'},
+  {chiave:'C_BRA-MAR', g:'C', casa:'Brasile', t:'Marocco', data:'Dom 14 giu', ora:'00:00'},
+  {chiave:'C_HAI-SCO', g:'C', casa:'Haiti', t:'Scozia', data:'Dom 14 giu', ora:'03:00'},
+  {chiave:'E_GER-CUW', g:'E', casa:'Germania', t:'Curaçao', data:'Dom 14 giu', ora:'19:00'},
+  {chiave:'F_NED-JPN', g:'F', casa:'Olanda', t:'Giappone', data:'Dom 14 giu', ora:'22:00'},
+  {chiave:'E_CIV-ECU', g:'E', casa:"Costa d'Avorio", t:'Ecuador', data:'Lun 15 giu', ora:'01:00'},
+  {chiave:'F_SWE-TUN', g:'F', casa:'Svezia', t:'Tunisia', data:'Lun 15 giu', ora:'04:00'},
+  {chiave:'H_ESP-CPV', g:'H', casa:'Spagna', t:'Capo Verde', data:'Lun 15 giu', ora:'18:00'},
+  {chiave:'G_BEL-EGY', g:'G', casa:'Belgio', t:'Egitto', data:'Lun 15 giu', ora:'21:00'},
+  {chiave:'H_KSA-URU', g:'H', casa:'Arabia Saudita', t:'Uruguay', data:'Mar 16 giu', ora:'00:00'},
+  {chiave:'G_IRN-NZL', g:'G', casa:'Iran', t:'Nuova Zelanda', data:'Mar 16 giu', ora:'03:00'},
+  {chiave:'J_AUT-JOR', g:'J', casa:'Austria', t:'Giordania', data:'Mar 16 giu', ora:'06:00'},
+  {chiave:'I_FRA-SEN', g:'I', casa:'Francia', t:'Senegal', data:'Mar 16 giu', ora:'21:00'},
+  {chiave:'I_IRQ-NOR', g:'I', casa:'Iraq', t:'Norvegia', data:'Mer 17 giu', ora:'00:00'},
+  {chiave:'J_ARG-ALG', g:'J', casa:'Argentina', t:'Algeria', data:'Mer 17 giu', ora:'03:00'},
+  {chiave:'K_POR-COD', g:'K', casa:'Portogallo', t:'Congo DR', data:'Mer 17 giu', ora:'19:00'},
+  {chiave:'L_ENG-CRO', g:'L', casa:'Inghilterra', t:'Croazia', data:'Mer 17 giu', ora:'22:00'},
+  {chiave:'L_GHA-PAN', g:'L', casa:'Ghana', t:'Panama', data:'Gio 18 giu', ora:'01:00'},
+  {chiave:'K_UZB-COL', g:'K', casa:'Uzbekistan', t:'Colombia', data:'Gio 18 giu', ora:'04:00'},
+  {chiave:'A_CZE-RSA', g:'A', casa:'Rep. Ceca', t:'Sudafrica', data:'Gio 18 giu', ora:'18:00'},
+  {chiave:'B_SUI-BIH', g:'B', casa:'Svizzera', t:'Bosnia', data:'Gio 18 giu', ora:'21:00'},
+  {chiave:'B_CAN-QAT', g:'B', casa:'Canada', t:'Qatar', data:'Ven 19 giu', ora:'00:00'},
+  {chiave:'A_MEX-KOR', g:'A', casa:'Messico', t:'Corea del Sud', data:'Ven 19 giu', ora:'03:00'},
+  {chiave:'D_TUR-PAR', g:'D', casa:'Turchia', t:'Paraguay', data:'Ven 19 giu', ora:'06:00'},
+  {chiave:'D_USA-AUS', g:'D', casa:'USA', t:'Australia', data:'Ven 19 giu', ora:'21:00'},
+  {chiave:'C_SCO-MAR', g:'C', casa:'Scozia', t:'Marocco', data:'Sab 20 giu', ora:'00:00'},
+  {chiave:'C_BRA-HAI', g:'C', casa:'Brasile', t:'Haiti', data:'Sab 20 giu', ora:'03:00'},
+  {chiave:'F_NED-SWE', g:'F', casa:'Olanda', t:'Svezia', data:'Sab 20 giu', ora:'19:00'},
+  {chiave:'E_GER-CIV', g:'E', casa:'Germania', t:"Costa d'Avorio", data:'Sab 20 giu', ora:'22:00'},
+  {chiave:'E_ECU-CUW', g:'E', casa:'Ecuador', t:'Curaçao', data:'Dom 21 giu', ora:'02:00'},
+  {chiave:'F_TUN-JPN', g:'F', casa:'Tunisia', t:'Giappone', data:'Dom 21 giu', ora:'06:00'},
+  {chiave:'H_ESP-KSA', g:'H', casa:'Spagna', t:'Arabia Saudita', data:'Dom 21 giu', ora:'18:00'},
+  {chiave:'G_BEL-IRN', g:'G', casa:'Belgio', t:'Iran', data:'Dom 21 giu', ora:'21:00'},
+  {chiave:'H_URU-CPV', g:'H', casa:'Uruguay', t:'Capo Verde', data:'Lun 22 giu', ora:'00:00'},
+  {chiave:'G_NZL-EGY', g:'G', casa:'Nuova Zelanda', t:'Egitto', data:'Lun 22 giu', ora:'03:00'},
+  {chiave:'J_ARG-AUT', g:'J', casa:'Argentina', t:'Austria', data:'Lun 22 giu', ora:'19:00'},
+  {chiave:'I_FRA-IRQ', g:'I', casa:'Francia', t:'Iraq', data:'Lun 22 giu', ora:'23:00'},
+  {chiave:'I_NOR-SEN', g:'I', casa:'Norvegia', t:'Senegal', data:'Mar 23 giu', ora:'02:00'},
+  {chiave:'J_JOR-ALG', g:'J', casa:'Giordania', t:'Algeria', data:'Mar 23 giu', ora:'05:00'},
+  {chiave:'K_POR-UZB', g:'K', casa:'Portogallo', t:'Uzbekistan', data:'Mar 23 giu', ora:'19:00'},
+  {chiave:'L_ENG-GHA', g:'L', casa:'Inghilterra', t:'Ghana', data:'Mar 23 giu', ora:'22:00'},
+  {chiave:'L_PAN-CRO', g:'L', casa:'Panama', t:'Croazia', data:'Mer 24 giu', ora:'01:00'},
+  {chiave:'K_COL-COD', g:'K', casa:'Colombia', t:'Congo DR', data:'Mer 24 giu', ora:'04:00'},
+  {chiave:'B_SUI-CAN', g:'B', casa:'Svizzera', t:'Canada', data:'Mer 24 giu', ora:'21:00'},
+  {chiave:'B_BIH-QAT', g:'B', casa:'Bosnia', t:'Qatar', data:'Mer 24 giu', ora:'21:00'},
+  {chiave:'A_RSA-KOR', g:'A', casa:'Sudafrica', t:'Corea del Sud', data:'Gio 25 giu', ora:'03:00'},
+  {chiave:'A_CZE-MEX', g:'A', casa:'Rep. Ceca', t:'Messico', data:'Gio 25 giu', ora:'03:00'},
+  {chiave:'C_MAR-HAI', g:'C', casa:'Marocco', t:'Haiti', data:'Gio 25 giu', ora:'00:00'},
+  {chiave:'C_SCO-BRA', g:'C', casa:'Scozia', t:'Brasile', data:'Gio 25 giu', ora:'00:00'},
+  {chiave:'D_PAR-AUS', g:'D', casa:'Paraguay', t:'Australia', data:'Ven 26 giu', ora:''},
+  {chiave:'D_TUR-USA', g:'D', casa:'Turchia', t:'USA', data:'Ven 26 giu', ora:''},
+  {chiave:'E_ECU-GER', g:'E', casa:'Ecuador', t:'Germania', data:'Ven 26 giu', ora:''},
+  {chiave:'E_CUW-CIV', g:'E', casa:'Curaçao', t:"Costa d'Avorio", data:'Ven 26 giu', ora:''},
+  {chiave:'F_JPN-SWE', g:'F', casa:'Giappone', t:'Svezia', data:'Ven 26 giu', ora:''},
+  {chiave:'F_TUN-NED', g:'F', casa:'Tunisia', t:'Olanda', data:'Ven 26 giu', ora:''},
+  {chiave:'G_EGY-IRN', g:'G', casa:'Egitto', t:'Iran', data:'Ven 26 giu', ora:''},
+  {chiave:'G_NZL-BEL', g:'G', casa:'Nuova Zelanda', t:'Belgio', data:'Ven 26 giu', ora:''},
+  {chiave:'H_CPV-KSA', g:'H', casa:'Capo Verde', t:'Arabia Saudita', data:'Ven 26 giu', ora:''},
+  {chiave:'H_URU-ESP', g:'H', casa:'Uruguay', t:'Spagna', data:'Ven 26 giu', ora:''},
+  {chiave:'I_SEN-IRQ', g:'I', casa:'Senegal', t:'Iraq', data:'Sab 27 giu', ora:''},
+  {chiave:'I_NOR-FRA', g:'I', casa:'Norvegia', t:'Francia', data:'Sab 27 giu', ora:''},
+  {chiave:'J_ALG-AUT', g:'J', casa:'Algeria', t:'Austria', data:'Sab 27 giu', ora:''},
+  {chiave:'J_JOR-ARG', g:'J', casa:'Giordania', t:'Argentina', data:'Sab 27 giu', ora:''},
+  {chiave:'K_COD-UZB', g:'K', casa:'Congo DR', t:'Uzbekistan', data:'Sab 27 giu', ora:''},
+  {chiave:'K_COL-POR', g:'K', casa:'Colombia', t:'Portogallo', data:'Sab 27 giu', ora:''},
+  {chiave:'L_CRO-GHA', g:'L', casa:'Croazia', t:'Ghana', data:'Sab 27 giu', ora:''},
+  {chiave:'L_PAN-ENG', g:'L', casa:'Panama', t:'Inghilterra', data:'Sab 27 giu', ora:''},
+];
+
+const GIRONI_LIST = ['A','B','C','D','E','F','G','H','I','J','K','L'];
+const GIRONI_SQUADRE = {
+  A:['Messico','Sudafrica','Corea del Sud','Rep. Ceca'],
+  B:['Canada','Bosnia','Qatar','Svizzera'],
+  C:['Brasile','Marocco','Haiti','Scozia'],
+  D:['USA','Paraguay','Australia','Turchia'],
+  E:["Germania","Costa d'Avorio","Ecuador","Curaçao"],
+  F:['Olanda','Giappone','Svezia','Tunisia'],
+  G:['Belgio','Egitto','Iran','Nuova Zelanda'],
+  H:['Spagna','Capo Verde','Arabia Saudita','Uruguay'],
+  I:['Francia','Senegal','Iraq','Norvegia'],
+  J:['Argentina','Algeria','Austria','Giordania'],
+  K:['Portogallo','Congo DR','Uzbekistan','Colombia'],
+  L:['Inghilterra','Croazia','Ghana','Panama']
+};
+
+const COLORS=[['#E6F1FB','#185FA5'],['#EAF3DE','#3B6D11'],['#FAEEDA','#854F0B'],['#EEEDFE','#534AB7'],['#FAECE7','#993C1D'],['#FBEAF0','#993556']];
+const getAvStyle=u=>{const[bg,c]=COLORS[u.charCodeAt(0)%COLORS.length];return`background:${bg};color:${c}`;};
+const initials=u=>u.substring(0,2).toUpperCase();
+
+function showMsg(id,text,type='ok'){
+  const el=document.getElementById(id);
+  el.className='msg '+type;el.textContent=text;
+  setTimeout(()=>el.textContent='',3500);
+}
+async function sbGet(table,params=''){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}${params}`,{headers});
+  return r.json();
+}
+async function sbUpsert(table,data){
+  return fetch(`${SUPABASE_URL}/rest/v1/${table}`,{
+    method:'POST',
+    headers:{...headers,'Prefer':'resolution=merge-duplicates,return=representation'},
+    body:JSON.stringify(data)
+  });
+}
+
+async function doLogin(){
+  const username=document.getElementById('login-input').value.trim().toLowerCase().replace(/\s+/g,'_');
+  const pass=document.getElementById('login-pass').value.trim();
+  if(!username||username.length<2){showMsg('login-msg','Username troppo corto','err');return;}
+  if(pass!==ACCESS_CODE){showMsg('login-msg','Codice di accesso errato','err');return;}
+  const btn=document.querySelector('#login-area .btn-primary');
+  btn.textContent='Caricamento...';btn.disabled=true;
+  try{
+    await sbUpsert('utenti',{username});
+    await sbUpsert('punteggi',{username,punti:0});
+    currentUser=username;
+    localStorage.setItem('pronostici_user',username);
+    await initApp();
+  }catch(e){
+    showMsg('login-msg','Errore di connessione','err');
+  }
+  btn.textContent='Entra ↗';btn.disabled=false;
+}
+
+async function initApp(){
+  document.getElementById('login-area').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('user-display').style.display='block';
+  document.getElementById('user-name-display').textContent=currentUser;
+  document.getElementById('user-initials').textContent=initials(currentUser);
+  document.getElementById('user-initials').style=getAvStyle(currentUser);
+  buildGironiInputs();
+  await loadPronosticiEsistenti();
+  renderPartite();
+}
+
+async function loadPronosticiEsistenti(){
+  const data=await sbGet('pronostici',`?username=eq.${currentUser}&tipo=eq.risultato`);
+  if(Array.isArray(data)) data.forEach(p=>{ statePronostici[p.chiave]=p.valore; });
+}
+
+function renderPartite(){
+  const el=document.getElementById('lista-partite');
+  el.innerHTML=PARTITE.map(p=>{
+    const saved=statePronostici[p.chiave]||null;
+    const ora=p.ora?` — ${p.ora}`:'';
+    let gcVal='1',gtVal='0',segnoSaved='';
+    if(saved){
+      if(saved.includes('|')){
+        const[res,seg]=saved.split('|');
+        [gcVal,gtVal]=res.split('-');
+        segnoSaved=seg;
+      } else if(['1','X','2'].includes(saved)){
+        segnoSaved=saved;
+      } else {
+        [gcVal,gtVal]=saved.split('-');
+        const gc=parseInt(gcVal),gt=parseInt(gtVal);
+        segnoSaved=gc>gt?'1':gc<gt?'2':'X';
+      }
+    }
+    return `<div class="match-card" id="card-${p.chiave}">
+      <div class="match-header">
+        <span class="match-date">📅 ${p.data}${ora}</span>
+        <span class="match-group">Gr. ${p.g}</span>
+      </div>
+      <div class="match-teams">
+        <span class="team-name">${p.casa}</span>
+        <span class="vs-badge">vs</span>
+        <span class="team-name right">${p.t}</span>
+      </div>
+      <div class="pron-labels">
+        <span class="pron-label-score">Risultato esatto</span>
+        <span class="pron-label-segno">Segno</span>
+      </div>
+      <div class="pron-row">
+        <input class="score-input" type="number" min="0" max="20" id="gc-${p.chiave}" value="${gcVal}" oninput="syncSegno('${p.chiave}')" />
+        <span class="sep">—</span>
+        <input class="score-input" type="number" min="0" max="20" id="gt-${p.chiave}" value="${gtVal}" oninput="syncSegno('${p.chiave}')" />
+        <div class="segno-group">
+          <button class="segno-btn ${segnoSaved==='1'?'active':''}" id="s1-${p.chiave}" onclick="setSegno('${p.chiave}','1')">1</button>
+          <button class="segno-btn ${segnoSaved==='X'?'active':''}" id="sX-${p.chiave}" onclick="setSegno('${p.chiave}','X')">X</button>
+          <button class="segno-btn ${segnoSaved==='2'?'active':''}" id="s2-${p.chiave}" onclick="setSegno('${p.chiave}','2')">2</button>
+        </div>
+      </div>
+      <button class="save-btn${saved?' saved':''}" id="btn-${p.chiave}" onclick="salvaPartita('${p.chiave}')">
+        ${saved?'✓ Salvato — modifica':'Salva pronostico'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function syncSegno(chiave){
+  const gc=parseInt(document.getElementById(`gc-${chiave}`).value)||0;
+  const gt=parseInt(document.getElementById(`gt-${chiave}`).value)||0;
+  const seg=gc>gt?'1':gc<gt?'2':'X';
+  ['1','X','2'].forEach(s=>document.getElementById(`s${s}-${chiave}`)?.classList.toggle('active',s===seg));
+}
+
+function setSegno(chiave,segno){
+  ['1','X','2'].forEach(s=>document.getElementById(`s${s}-${chiave}`)?.classList.toggle('active',s===segno));
+}
+
+function getSelectedSegno(chiave){
+  for(const s of['1','X','2']){
+    if(document.getElementById(`s${s}-${chiave}`)?.classList.contains('active')) return s;
+  }
+  return null;
+}
+
+async function salvaPartita(chiave){
+  const btn=document.getElementById(`btn-${chiave}`);
+  const gc=document.getElementById(`gc-${chiave}`).value;
+  const gt=document.getElementById(`gt-${chiave}`).value;
+  const segno=getSelectedSegno(chiave);
+  if(!segno){alert('Seleziona il segno 1, X o 2');return;}
+  const valore=`${gc}-${gt}|${segno}`;
+  btn.textContent='Salvataggio...';btn.disabled=true;
+  const r=await sbUpsert('pronostici',{username:currentUser,tipo:'risultato',chiave,valore});
+  if(r.ok){
+    statePronostici[chiave]=valore;
+    btn.textContent='✓ Salvato — modifica';
+    btn.className='save-btn saved';
+  } else {
+    btn.textContent='Errore — riprova';
+  }
+  btn.disabled=false;
+}
+
+async function salvaSpeciali(){
+  const vincitore=document.getElementById('sel-vincitore').value;
+  const capo=document.getElementById('inp-capocannoniere').value.trim();
+  const portiere=document.getElementById('inp-portiere').value.trim();
+  if(!capo||!portiere){showMsg('msg-speciali','Compila tutti i campi','err');return;}
+  await Promise.all([
+    sbUpsert('pronostici',{username:currentUser,tipo:'speciale',chiave:'vincitore',valore:vincitore}),
+    sbUpsert('pronostici',{username:currentUser,tipo:'speciale',chiave:'capocannoniere',valore:capo}),
+    sbUpsert('pronostici',{username:currentUser,tipo:'speciale',chiave:'miglior_portiere',valore:portiere}),
+  ]);
+  showMsg('msg-speciali','✓ Salvato!');
+}
+
+function buildGironiInputs(){
+  const el=document.getElementById('gironi-vincitori-inputs');
+  el.innerHTML=GIRONI_LIST.map(g=>`
+    <div class="form-group">
+      <div class="label">🏅 Vincitore Gruppo ${g}</div>
+      <select id="vinc-${g}">${GIRONI_SQUADRE[g].map(t=>`<option>${t}</option>`).join('')}</select>
+    </div>`).join('');
+}
+
+async function salvaVincitoriGironi(){
+  const ops=GIRONI_LIST.map(g=>sbUpsert('pronostici',{
+    username:currentUser,tipo:'vincitore_girone',chiave:`girone_${g}`,
+    valore:document.getElementById(`vinc-${g}`).value
+  }));
+  await Promise.all(ops);
+  showMsg('msg-gironi','✓ Salvato!');
+}
+
+async function loadLeaderboard(){
+  const [punteggi,pronData,tuttiRisultati,tuttiSpeciali,tuttiGironi]=await Promise.all([
+    sbGet('punteggi','?order=punti.desc&limit=50'),
+    sbGet('pronostici',`?username=eq.${currentUser}&select=id`),
+    sbGet('pronostici','?tipo=eq.risultato&order=username.asc'),
+    sbGet('pronostici','?tipo=eq.speciale&order=username.asc'),
+    sbGet('pronostici','?tipo=eq.vincitore_girone&order=username.asc'),
+  ]);
+
+  // Stats personali
+  const myData=Array.isArray(punteggi)?punteggi.find(d=>d.username===currentUser):null;
+  const myPos=Array.isArray(punteggi)?punteggi.findIndex(d=>d.username===currentUser)+1:0;
+  document.getElementById('s-tot').textContent=myData?.punti??0;
+  document.getElementById('s-pos').textContent=myPos>0?`#${myPos}`:'#—';
+  document.getElementById('s-pron').textContent=Array.isArray(pronData)?pronData.length:0;
+
+  // Leaderboard
+  const el=document.getElementById('leaderboard-container');
+  if(!Array.isArray(punteggi)||!punteggi.length){el.innerHTML='<p style="font-size:13px;color:#888">Nessun partecipante ancora</p>';}
+  else{
+    const medals=['🥇','🥈','🥉'];
+    el.innerHTML=punteggi.map((d,i)=>`<div class="lb-row">
+      <span style="font-size:13px;min-width:22px;${i<3?'font-weight:700':''}">${medals[i]||i+1}</span>
+      <div class="avatar" style="${getAvStyle(d.username)}">${initials(d.username)}</div>
+      <span style="font-size:14px;${d.username===currentUser?'font-weight:700':''}">${d.username}${d.username===currentUser?' 👤':''}</span>
+      <span class="pts">${d.punti}<span>pt</span></span>
+    </div>`).join('');
+  }
+
+  // Tabella pronostici partite di tutti
+  if(Array.isArray(tuttiRisultati)&&tuttiRisultati.length){
+    const users=[...new Set(tuttiRisultati.map(x=>x.username))];
+    const map={};
+    tuttiRisultati.forEach(x=>{if(!map[x.username])map[x.username]={};map[x.username][x.chiave]=x.valore;});
+    // header con nomi utenti
+    document.getElementById('th-partite-users').colSpan=users.length;
+    const thead=document.querySelector('#tbody-partite')?.closest('table')?.querySelector('thead tr');
+    if(thead){
+      thead.innerHTML=`<th style="min-width:140px">Partita</th>${users.map(u=>`<th>${u}${u===currentUser?' 👤':''}</th>`).join('')}`;
+    }
+    document.getElementById('tbody-partite').innerHTML=PARTITE.map(p=>{
+      const cells=users.map(u=>{
+        const v=map[u]?.[p.chiave];
+        if(!v) return '<td style="color:#ccc">—</td>';
+        let res,seg;
+        if(v.includes('|')){[res,seg]=v.split('|');}
+        else if(['1','X','2'].includes(v)){res='—';seg=v;}
+        else{res=v;const[gc,gt]=v.split('-').map(Number);seg=gc>gt?'1':gc<gt?'2':'X';}
+        const cls=seg==='1'?'color:#3B6D11':seg==='2'?'color:#185FA5':'color:#854F0B';
+        return `<td><span style="font-weight:600">${res}</span> <span style="font-size:11px;font-weight:700;${cls}">${seg}</span></td>`;
+      }).join('');
+      return `<tr><td style="font-size:12px;color:#555"><b>Gr.${p.g}</b> ${p.casa} — ${p.t}<br><span style="color:#aaa;font-size:10px">${p.data}${p.ora?' '+p.ora:''}</span></td>${cells}</tr>`;
+    }).join('');
+  } else {
+    document.getElementById('tbody-partite').innerHTML='<tr><td colspan="10" style="color:#888;font-size:13px">Nessun pronostico ancora</td></tr>';
+  }
+
+  // Tabella speciali
+  if(Array.isArray(tuttiSpeciali)&&tuttiSpeciali.length){
+    const users=[...new Set(tuttiSpeciali.map(x=>x.username))];
+    const map={};
+    tuttiSpeciali.forEach(x=>{if(!map[x.username])map[x.username]={};map[x.username][x.chiave]=x.valore;});
+    document.getElementById('spec-tbody').innerHTML=users.map(u=>`<tr>
+      <td>${u}${u===currentUser?' 👤':''}</td>
+      <td>${map[u].vincitore||'—'}</td>
+      <td>${map[u].capocannoniere||'—'}</td>
+      <td>${map[u].miglior_portiere||'—'}</td>
+    </tr>`).join('');
+  } else {
+    document.getElementById('spec-tbody').innerHTML='<tr><td colspan="4" style="color:#888;font-size:13px">Nessun dato ancora</td></tr>';
+  }
+
+  // Tabella vincitori gironi
+  if(Array.isArray(tuttiGironi)&&tuttiGironi.length){
+    const users=[...new Set(tuttiGironi.map(x=>x.username))];
+    const map={};
+    tuttiGironi.forEach(x=>{if(!map[x.username])map[x.username]={};map[x.username][x.chiave]=x.valore;});
+    document.getElementById('gironi-thead').innerHTML=`<tr><th>Utente</th>${GIRONI_LIST.map(g=>`<th>Gr.${g}</th>`).join('')}</tr>`;
+    document.getElementById('gironi-tbody').innerHTML=users.map(u=>`<tr>
+      <td>${u}${u===currentUser?' 👤':''}</td>
+      ${GIRONI_LIST.map(g=>`<td>${map[u][`girone_${g}`]||'—'}</td>`).join('')}
+    </tr>`).join('');
+  } else {
+    document.getElementById('gironi-tbody').innerHTML='<tr><td colspan="13" style="color:#888;font-size:13px">Nessun dato ancora</td></tr>';
+  }
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['partite','speciali','classifica'][i]===name));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='classifica') loadLeaderboard();
+}
+
+if(currentUser) initApp();
+</script>
+</body>
+</html>
